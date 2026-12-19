@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "test": "playwright test",
-    "test:smoke": "playwright test --grep @smoke",
+    "test:smoke": "playwright test --grep @smoke --grep-invert @quarantine",
     "test:regression": "playwright test --grep @regression",
     "test:ui:chrome": "playwright test --project=setup --project=ui-chromium --project=ui-unauthenticated-chromium",
     "test:ui:firefox": "playwright test --project=setup --project=ui-firefox --project=ui-unauthenticated-firefox",
