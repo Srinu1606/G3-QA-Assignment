@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Playwright generated artifacts & auth state
+.auth/
+test-results/
+playwright-report/
+blob-report/
+
+# Environment overrides
+.env
+.env.local
+
+# OS / IDE
+.DS_Store
+Thumbs.db
