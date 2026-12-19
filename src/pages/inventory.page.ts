@@ -31,7 +31,7 @@ export class InventoryPage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto('/inventory.html');
+    await this.page.goto('/inventory.html', { waitUntil: 'domcontentloaded' });
   }
 
   async sortBy(option: SortOption): Promise<void> {

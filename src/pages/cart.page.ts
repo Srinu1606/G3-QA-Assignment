@@ -21,7 +21,7 @@ export class CartPage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto('/cart.html');
+    await this.page.goto('/cart.html', { waitUntil: 'domcontentloaded' });
   }
 
   async getCartItemNames(): Promise<string[]> {
