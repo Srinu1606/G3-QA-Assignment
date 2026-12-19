@@ -1,0 +1,87 @@
+Restful-Booker Live Verification Log (2026-12-19T08:15:08.974Z)
+====================================================================
+
+--- Auth Valid (Setup) ---
+REQUEST : POST https://restful-booker.herokuapp.com/auth
+HEADERS : {"Content-Type":"application/json"}
+BODY    : {"username":"admin","password":"password123"}
+RESPONSE: HTTP 200 OK
+RES BODY: {"token":"9e687499b94a722"}
+
+--- Finding 1 Setup: Create booking with checkin 2026-12-20 ---
+REQUEST : POST https://restful-booker.herokuapp.com/booking
+HEADERS : {"Content-Type":"application/json","Accept":"application/json"}
+BODY    : {"firstname":"Jim","lastname":"Brown","totalprice":111,"depositpaid":true,"bookingdates":{"checkin":"2026-12-20","checkout":"2026-12-25"},"additionalneeds":"Breakfast"}
+RESPONSE: HTTP 200 OK
+RES BODY: {"bookingid":2106,"booking":{"firstname":"Jim","lastname":"Brown","totalprice":111,"depositpaid":true,"bookingdates":{"checkin":"2026-12-20","checkout":"2026-12-25"},"additionalneeds":"Breakfast"}}
+
+--- Finding 1a: Exact checkin date (should include 2106 per >= docs) ---
+REQUEST : GET https://restful-booker.herokuapp.com/booking?checkin=2026-12-20
+RESPONSE: HTTP 200 OK
+RES BODY: []
+
+--- Finding 1b: Day before checkin (includes 2106, proving > instead of >=) ---
+REQUEST : GET https://restful-booker.herokuapp.com/booking?checkin=2026-12-19
+RESPONSE: HTTP 200 OK
+RES BODY: [{"bookingid":2106}]
+
+--- Finding 2: POST /booking missing required fields ---
+REQUEST : POST https://restful-booker.herokuapp.com/booking
+HEADERS : {"Content-Type":"application/json","Accept":"application/json"}
+BODY    : {"firstname":"OnlyFirst"}
+RESPONSE: HTTP 500 Internal Server Error
+RES BODY: Internal Server Error
+
+--- Finding 3a: POST /booking inverted dates (checkout < checkin) ---
+REQUEST : POST https://restful-booker.herokuapp.com/booking
+HEADERS : {"Content-Type":"application/json","Accept":"application/json"}
+BODY    : {"firstname":"Jim","lastname":"Brown","totalprice":111,"depositpaid":true,"bookingdates":{"checkin":"2026-12-25","checkout":"2026-12-10"},"additionalneeds":"Breakfast"}
+RESPONSE: HTTP 200 OK
+RES BODY: {"bookingid":2111,"booking":{"firstname":"Jim","lastname":"Brown","totalprice":111,"depositpaid":true,"bookingdates":{"checkin":"2026-12-25","checkout":"2026-12-10"},"additionalneeds":"Breakfast"}}
+
+--- Finding 3b: POST /booking negative totalprice (-50) ---
+REQUEST : POST https://restful-booker.herokuapp.com/booking
+HEADERS : {"Content-Type":"application/json","Accept":"application/json"}
+BODY    : {"firstname":"Jim","lastname":"Brown","totalprice":-50,"depositpaid":true,"bookingdates":{"checkin":"2026-12-20","checkout":"2026-12-25"},"additionalneeds":"Breakfast"}
+RESPONSE: HTTP 200 OK
+RES BODY: {"bookingid":2113,"booking":{"firstname":"Jim","lastname":"Brown","totalprice":-50,"depositpaid":true,"bookingdates":{"checkin":"2026-12-20","checkout":"2026-12-25"},"additionalneeds":"Breakfast"}}
+
+--- Finding 4: POST /booking omitting additionalneeds ---
+REQUEST : POST https://restful-booker.herokuapp.com/booking
+HEADERS : {"Content-Type":"application/json","Accept":"application/json"}
+BODY    : {"firstname":"Jim","lastname":"Brown","totalprice":111,"depositpaid":true,"bookingdates":{"checkin":"2026-12-20","checkout":"2026-12-25"}}
+RESPONSE: HTTP 200 OK
+RES BODY: {"bookingid":2115,"booking":{"firstname":"Jim","lastname":"Brown","totalprice":111,"depositpaid":true,"bookingdates":{"checkin":"2026-12-20","checkout":"2026-12-25"}}}
+
+--- Finding 5: POST /auth invalid credentials ---
+REQUEST : POST https://restful-booker.herokuapp.com/auth
+HEADERS : {"Content-Type":"application/json"}
+BODY    : {"username":"admin","password":"wrong"}
+RESPONSE: HTTP 200 OK
+RES BODY: {"reason":"Bad credentials"}
+
+--- Finding 6a: PUT /booking/:id without auth ---
+REQUEST : PUT https://restful-booker.herokuapp.com/booking/2106
+HEADERS : {"Content-Type":"application/json","Accept":"application/json"}
+BODY    : {"firstname":"Jim","lastname":"Brown","totalprice":111,"depositpaid":true,"bookingdates":{"checkin":"2026-12-20","checkout":"2026-12-25"},"additionalneeds":"Breakfast"}
+RESPONSE: HTTP 403 Forbidden
+RES BODY: Forbidden
+
+--- Finding 6b: DELETE /booking/:id with valid token ---
+REQUEST : DELETE https://restful-booker.herokuapp.com/booking/2106
+HEADERS : {"Content-Type":"application/json","Cookie":"token=9e687499b94a722"}
+RESPONSE: HTTP 201 Created
+RES BODY: Created
+
+--- Finding 6c: DELETE already-deleted /booking/:id ---
+REQUEST : DELETE https://restful-booker.herokuapp.com/booking/2106
+HEADERS : {"Content-Type":"application/json","Cookie":"token=9e687499b94a722"}
+RESPONSE: HTTP 405 Method Not Allowed
+RES BODY: Method Not Allowed
+
+--- Finding 7: POST /booking with Accept: text/plain ---
+REQUEST : POST https://restful-booker.herokuapp.com/booking
+HEADERS : {"Content-Type":"application/json","Accept":"text/plain"}
+BODY    : {"firstname":"Jim","lastname":"Brown","totalprice":111,"depositpaid":true,"bookingdates":{"checkin":"2026-12-20","checkout":"2026-12-25"},"additionalneeds":"Breakfast"}
+RESPONSE: HTTP 418 I'm a teapot
+RES BODY: I'm a Teapot
